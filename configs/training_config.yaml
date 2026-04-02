@@ -1,0 +1,70 @@
+# Training Configuration
+# OLFET: Open-Source LLM Fine-Tuning + Eval Toolkit
+
+model:
+  base_model_id: "Qwen/Qwen2.5-0.5B-Instruct"
+  # Alternative: "mistralai/Mistral-7B-Instruct-v0.3"
+  torch_dtype: "bfloat16"
+  device_map: "auto"
+  trust_remote_code: false
+
+dataset:
+  hf_dataset_id: "bitext/Bitext-customer-support-llm-chatbot-training-dataset"
+  train_split: "train"
+  test_size: 0.10                # 10% held-out — never seen during training
+  val_size: 0.05                 # 5% validation for early stopping
+  seed: 42
+  max_seq_length: 1024
+  dataset_text_field: "text"     # after ChatML formatting
+
+training:
+  output_dir: "./checkpoints"
+  num_train_epochs: 3
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 8  # Effective batch size = 32
+  learning_rate: 2.0e-4
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.05
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  fp16: false
+  bf16: true
+  optim: "paged_adamw_32bit"
+  dataloader_num_workers: 4
+  remove_unused_columns: true
+
+  # Checkpointing
+  save_strategy: "steps"
+  save_steps: 100
+  save_total_limit: 3
+  load_best_model_at_end: true
+
+  # Evaluation
+  evaluation_strategy: "steps"
+  eval_steps: 100
+  metric_for_best_model: "eval_loss"
+  greater_is_better: false
+
+  # Logging
+  logging_strategy: "steps"
+  logging_steps: 10
+  report_to: "wandb"
+
+wandb:
+  project: "olfet-customer-support"
+  entity: null                   # Set to your W&B username/org
+  run_name: "mistral-7b-qlora-r16"
+  tags:
+    - "qlora"
+    - "customer-support"
+    - "mistral-7b"
+
+huggingface:
+  push_to_hub: true
+  hub_model_id: null             # Set to "your-username/olfet-mistral-7b-support"
+  hub_private: false
+  hub_strategy: "end"            # Push once at end of training
+
+packing: false                   # Sequence packing — set true for shorter seqs
+neftune_noise_alpha: 5           # NEFTune regularization — improves instruction following

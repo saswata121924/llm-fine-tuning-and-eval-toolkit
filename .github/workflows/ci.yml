@@ -1,0 +1,67 @@
+name: OLFET CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+
+      - name: Install CPU-only dependencies for CI
+        run: |
+          pip install --upgrade pip
+          # Install light subset — no GPU packages in CI
+          pip install \
+            pyyaml \
+            pandas \
+            numpy \
+            scikit-learn \
+            rouge-score \
+            fastapi \
+            uvicorn \
+            pydantic \
+            prometheus-client \
+            httpx \
+            pytest \
+            pytest-asyncio \
+            ruff \
+            black
+
+      - name: Lint with ruff
+        run: ruff check .
+
+      - name: Format check with black
+        run: black --check .
+
+      - name: Run unit tests (CPU, no model)
+        run: |
+          pytest tests/test_metrics.py -v --tb=short
+
+      - name: Validate config YAML files
+        run: |
+          python -c "
+          import yaml, pathlib
+          for f in pathlib.Path('configs').glob('*.yaml'):
+              cfg = yaml.safe_load(open(f))
+              assert cfg is not None, f'Empty config: {f}'
+              print(f'  ✅ {f.name}')
+          "
+
+      - name: Check all Python files parse cleanly
+        run: |
+          find . -name '*.py' -not -path './.git/*' | xargs python -m py_compile && echo "All files OK"

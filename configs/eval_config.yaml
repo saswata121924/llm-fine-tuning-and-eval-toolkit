@@ -1,0 +1,76 @@
+# Evaluation Harness Configuration
+# OLFET: Open-Source LLM Fine-Tuning + Eval Toolkit
+
+models:
+  base_model_id: "Qwen/Qwen2.5-0.5B-Instruct"
+  adapter_path: "./checkpoints/final_adapter"   # Path to saved LoRA adapter
+  device: "auto"
+  load_in_4bit: true
+
+dataset:
+  test_jsonl: "./data/processed/test.jsonl"
+  max_samples: 500               # Cap for LLM-as-Judge cost control; null = all
+  seed: 42
+
+generation:
+  max_new_tokens: 256
+  temperature: 0.1               # Low temp for deterministic eval
+  do_sample: false               # Greedy decoding for reproducibility
+  repetition_penalty: 1.1
+
+metrics:
+  rouge:
+    enabled: true
+    variants: ["rouge1", "rouge2", "rougeL"]
+
+  bertscore:
+    enabled: true
+    model_type: "microsoft/deberta-xlarge-mnli"  # Best BERTScore model
+    lang: "en"
+    batch_size: 16
+
+  llm_judge:
+    enabled: true
+    model: "gemini-2.5-flash"         # gemini flash for fast and accurate dev eval
+    criteria:
+      - name: "accuracy"
+        description: "Does the response correctly address the customer's issue?"
+      - name: "tone"
+        description: "Is the response appropriately empathetic and professional?"
+      - name: "completeness"
+        description: "Does it provide all the information the customer needs to resolve their issue?"
+    scale: 5                     # 1–5 rating per criterion
+    max_concurrent: 10           # Async semaphore for API rate limits
+
+  format_compliance:
+    enabled: true
+    checks:
+      - name: "no_hallucinated_links"
+        pattern: 'https?://(?!example\.com)\S+'
+        should_not_match: true
+      - name: "appropriate_length"
+        min_words: 10
+        max_words: 200
+      - name: "no_all_caps"
+        pattern: '^[A-Z\s]{20,}$'
+        should_not_match: true
+
+  perplexity:
+    enabled: true
+    stride: 512
+
+output:
+  results_dir: "./eval/results"
+  report_html: "./eval/report.html"
+  metrics_csv: "./eval/metrics.csv"
+  samples_json: "./eval/sample_outputs.json"
+  num_sample_outputs: 10         # Side-by-side examples in HTML report
+
+categories:
+  # Per-category breakdown; mapped from dataset intent field
+  - billing
+  - technical_support
+  - returns_refunds
+  - account_management
+  - shipping
+  - general_inquiry

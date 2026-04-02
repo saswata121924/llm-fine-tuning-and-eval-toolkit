@@ -1,0 +1,23 @@
+# LoRA / QLoRA Adapter Configuration
+# OLFET: Open-Source LLM Fine-Tuning + Eval Toolkit
+
+lora:
+  r: 16                          # LoRA rank — balanced expressiveness vs. param count
+  lora_alpha: 32                 # 2× rank is standard starting point
+  lora_dropout: 0.05
+  bias: "none"
+  task_type: "CAUSAL_LM"
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+quantization:
+  load_in_4bit: true
+  bnb_4bit_quant_type: "nf4"          # NormalFloat4 — best for LLM weights
+  bnb_4bit_compute_dtype: "bfloat16"  # bfloat16 compute for stability
+  bnb_4bit_use_double_quant: true     # Nested quantization saves ~0.4GB

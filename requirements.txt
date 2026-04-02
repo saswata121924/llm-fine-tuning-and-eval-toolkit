@@ -1,0 +1,43 @@
+# OLFET — Python Dependencies
+# Install: pip install -r requirements.txt
+
+# ── Core ML ──────────────────────────────────────────────────────────────
+torch>=2.3.0
+transformers>=4.42.0
+datasets>=2.20.0
+accelerate>=0.31.0
+peft>=0.11.0
+trl>=0.9.4
+bitsandbytes>=0.43.1
+
+# ── Evaluation metrics ────────────────────────────────────────────────────
+rouge-score>=0.1.2
+bert-score>=0.3.13
+evaluate>=0.4.2
+google-genai>=0.2.2               # LLM-as-Judge
+
+# ── Serving ───────────────────────────────────────────────────────────────
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.1
+pydantic>=2.7.0
+httpx>=0.27.0                # Async HTTP for test client
+
+# ── Data & utilities ─────────────────────────────────────────────────────
+pandas>=2.2.0
+numpy>=1.26.0
+scikit-learn>=1.5.0
+pyyaml>=6.0.1
+tqdm>=4.66.0
+wandb>=0.17.0
+
+# ── Notebook / EDA ───────────────────────────────────────────────────────
+jupyter>=1.0.0
+matplotlib>=3.9.0
+seaborn>=0.13.0
+umap-learn>=0.5.6            # Embedding visualisations
+
+# ── Dev & testing ─────────────────────────────────────────────────────────
+pytest>=8.2.0
+pytest-asyncio>=0.23.0
+black>=24.4.0
+ruff>=0.5.0
